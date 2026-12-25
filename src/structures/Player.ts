@@ -791,25 +791,28 @@ export class Player {
     }
 
     public async changeVoiceState(data: { voiceChannelId?: string; selfDeaf?: boolean; selfMute?: boolean }) {
-        if (this.options.voiceChannelId === data.voiceChannelId)
+        if (data.voiceChannelId && this.options.voiceChannelId === data.voiceChannelId)
             throw new RangeError("New Channel can't be equal to the old Channel.");
+
+        const voiceChannelId = data.voiceChannelId ?? this.options.voiceChannelId;
+        const selfMute = data.selfMute ?? this.options.selfMute ?? false;
+        const selfDeaf = data.selfDeaf ?? this.options.selfDeaf ?? true;
 
         await this.LavalinkManager.options.sendToShard(this.guildId, {
             op: 4,
             d: {
                 guild_id: this.guildId,
-                channel_id: data.voiceChannelId,
-                self_mute: data.selfMute ?? this.options.selfMute ?? false,
-                self_deaf: data.selfDeaf ?? this.options.selfDeaf ?? true,
+                channel_id: voiceChannelId,
+                self_mute: selfMute,
+                self_deaf: selfDeaf,
             },
         });
 
-        // override the options
-        this.options.voiceChannelId = data.voiceChannelId;
-        this.options.selfMute = data.selfMute;
-        this.options.selfDeaf = data.selfDeaf;
+        this.options.voiceChannelId = voiceChannelId;
+        this.options.selfMute = selfMute;
+        this.options.selfDeaf = selfDeaf;
 
-        this.voiceChannelId = data.voiceChannelId;
+        this.voiceChannelId = voiceChannelId;
 
         return this;
     }
